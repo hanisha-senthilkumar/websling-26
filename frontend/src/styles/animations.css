@@ -129,6 +129,11 @@
   }
 }
 
+@keyframes heroTypeCursorBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
 @keyframes scrollArrowBounce {
   0%, 100% {
     transform: translateY(0);
@@ -190,15 +195,6 @@
   animation-delay: 2.8s;
 }
 
-@keyframes heroMaskFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
-}
-
-.hero-spider-mask-container {
-  animation: heroMaskFloat 6s ease-in-out infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .anim-web-drift,
   .anim-web-glow,
@@ -208,8 +204,8 @@
   .anim-leg-b,
   .anim-crawling-spider,
   .anim-card-float,
-  .hero-spider-mask-container,
   .hero-tagline-dot,
+  .hero-tagline-cursor,
   .hero-scroll-arrow {
     animation: none !important;
   }

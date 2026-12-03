@@ -1,6 +1,5 @@
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { ArrowDown } from 'lucide-react';
-import SpiderHeroMask from './SpiderHeroMask';
 
 function TopRightWebSvg() {
   return (
@@ -118,11 +117,11 @@ function HeroWaveRibbons() {
   );
 }
 
-function TypewriterWord({ word, wordIndex, reduceMotion }) {
-  const startDelay = 1.48 + wordIndex * 0.52;
+function TypewriterWord({ word, wordIndex, reduceMotion, className }) {
+  const startDelay = [1.15, 1.74, 2.43][wordIndex];
 
   return (
-    <span className="hero-tagline-word" aria-hidden="true">
+    <span className={`hero-tagline-word ${className}`} aria-hidden="true">
       {Array.from(word).map((character, characterIndex) => (
         <motion.span
           className="hero-tagline-character"
@@ -164,9 +163,6 @@ export default function HeroSection() {
           <path d="M0 0 H390 C285 38, 196 142, 152 292 L0 365 Z" fill="#dc143c" />
           <path d="M0 0 H355 C255 34, 174 134, 132 282 L0 348 Z" fill="#08080b" />
         </svg>
-        <div className="hero-spider-mask-container">
-          <SpiderHeroMask />
-        </div>
       </motion.div>
 
       {/* Top-Right Animated Spider Web */}
@@ -202,7 +198,16 @@ export default function HeroSection() {
         </motion.div>
 
         {/* Main WebSling 2026 Lockup with Sweeping Orbital Arc & Hanging Red Spider */}
-        <div className="hero-wordmark-wrap">
+        <motion.div
+          className="hero-wordmark-wrap"
+          initial={reduceMotion ? false : { opacity: 0, scale: 0.97 }}
+          animate={reduceMotion ? { opacity: 1, scale: 1 } : { opacity: 1, scale: 1, y: [0, -2, 0] }}
+          transition={reduceMotion ? { duration: 0 } : {
+            opacity: { duration: 0.55, delay: 0.1 },
+            scale: { duration: 0.65, delay: 0.1, ease: 'easeOut' },
+            y: { duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 0.8 }
+          }}
+        >
           {/* Hanging Spider right above the S */}
           <motion.div
             className="hero-wordmark-spider anim-hanging-spider"
@@ -242,17 +247,17 @@ export default function HeroSection() {
           <h1 className="hero-title">
             <motion.span
               className="hero-title-web"
-              initial={reduceMotion ? false : { x: -100, opacity: 0, scale: 0.88, clipPath: 'inset(0 100% 0 0 round 10px)' }}
-              animate={{ x: 0, opacity: 1, scale: 1, clipPath: 'inset(0 0% 0 0 round 0px)' }}
-              transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 72, damping: 18, delay: 0.12 }}
+              initial={reduceMotion ? false : { y: 10, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={reduceMotion ? { duration: 0 } : { duration: 0.5, ease: 'easeOut', delay: 0.12 }}
             >
               Web
             </motion.span>
             <motion.span
               className="hero-title-sling"
-              initial={reduceMotion ? false : { x: 100, opacity: 0, scale: 0.88, clipPath: 'inset(0 0 0 100% round 10px)', filter: 'drop-shadow(0 0 26px rgba(220, 20, 60, 0.65))' }}
-              animate={{ x: 0, opacity: 1, scale: 1, clipPath: 'inset(0 0 0 0% round 0px)', filter: 'drop-shadow(0 8px 18px rgba(220, 20, 60, 0.25))' }}
-              transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 72, damping: 18, delay: 0.2 }}
+              initial={reduceMotion ? false : { y: 10, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={reduceMotion ? { duration: 0 } : { duration: 0.5, ease: 'easeOut', delay: 0.18 }}
             >
               Sling
             </motion.span>
@@ -266,18 +271,18 @@ export default function HeroSection() {
           >
             2026
           </motion.div>
-        </div>
+        </motion.div>
 
         <div className="hero-tagline-plain" role="text" aria-label="Code, Create, Compete">
-          <TypewriterWord word="Code" wordIndex={0} reduceMotion={reduceMotion} />
+          <TypewriterWord word="Code" wordIndex={0} reduceMotion={reduceMotion} className="hero-tagline-word--code" />
           <motion.span
             className="hero-tagline-dot"
             aria-hidden="true"
             initial={reduceMotion ? false : { opacity: 0, scale: 0.4 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={reduceMotion ? { duration: 0 } : { duration: 0.3, delay: 1.7 }}
+            transition={reduceMotion ? { duration: 0 } : { duration: 0.3, delay: 1.55 }}
           />
-          <TypewriterWord word="Create" wordIndex={1} reduceMotion={reduceMotion} />
+          <TypewriterWord word="Create" wordIndex={1} reduceMotion={reduceMotion} className="hero-tagline-word--create" />
           <motion.span
             className="hero-tagline-dot"
             aria-hidden="true"
@@ -285,7 +290,8 @@ export default function HeroSection() {
             animate={{ opacity: 1, scale: 1 }}
             transition={reduceMotion ? { duration: 0 } : { duration: 0.3, delay: 2.24 }}
           />
-          <TypewriterWord word="Compete" wordIndex={2} reduceMotion={reduceMotion} />
+          <TypewriterWord word="Compete" wordIndex={2} reduceMotion={reduceMotion} className="hero-tagline-word--compete" />
+          <span className="hero-tagline-cursor" aria-hidden="true" />
         </div>
 
         <motion.button

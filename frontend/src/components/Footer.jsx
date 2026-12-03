@@ -34,12 +34,6 @@ export default function Footer() {
             <button type="button" className="footer-link-btn" onClick={() => scrollToSection('about')}>
               About
             </button>
-            <button type="button" className="footer-link-btn" onClick={() => scrollToSection('highlights')}>
-              Highlights
-            </button>
-            <button type="button" className="footer-link-btn" onClick={() => scrollToSection('contact')}>
-              Contact
-            </button>
             <button
               type="button"
               className="footer-link-btn"
