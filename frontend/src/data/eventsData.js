@@ -2,6 +2,7 @@ export const EVENTS_DATA = [
   {
     slug: 'zero-shot',
     code: '01 • First Year',
+    yearLabel: '1st Year',
     title: 'Zero Shot',
     titleFirst: 'Zero',
     titleSecond: 'Shot',
@@ -25,6 +26,7 @@ export const EVENTS_DATA = [
   {
     slug: 'spectelepathy',
     code: '02 • Second Year',
+    yearLabel: '2nd Year',
     title: 'Spectelepathy',
     titleFirst: 'Spec',
     titleSecond: 'Telepathy',
@@ -32,8 +34,8 @@ export const EVENTS_DATA = [
     dateLabel: '28 Dec 2026',
     tagline: 'Collaborative Web Development Sprint',
     description: 'Turn the client query into a website with a team of developers.',
-    teamMin: 2,
-    teamMax: 4,
+    teamMin: 1,
+    teamMax: 3,
     venue: 'CSE-B Cyber Arena — Main Auditorium Wing',
     timing: '01:15 PM – 04:00 PM',
     prizePool: '₹20,000 + Certificates',
@@ -47,7 +49,8 @@ export const EVENTS_DATA = [
   },
   {
     slug: 'autoops',
-    code: '03 • Auto Ops',
+    code: '03 • Third Year',
+    yearLabel: '3rd Year',
     title: 'AutoOps',
     titleFirst: 'Auto',
     titleSecond: 'Ops',
