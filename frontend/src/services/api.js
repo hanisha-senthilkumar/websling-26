@@ -53,10 +53,5 @@ export const api = {
   deleteRegistration: (id) =>
     request(`/registrations/${id}`, {
       method: 'DELETE'
-    }),
-  sendContact: (payload) =>
-    request('/contact', {
-      method: 'POST',
-      body: JSON.stringify(payload)
     })
 };
