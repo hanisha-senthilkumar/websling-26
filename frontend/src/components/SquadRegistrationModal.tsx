@@ -180,17 +180,30 @@ export default function SquadRegistrationModal({
         Boolean(scriptUrl) && !scriptUrl.includes('your-deployment-id');
 
       if (isConfiguredUrl) {
-        await fetch(scriptUrl, {
+        const response = await fetch(scriptUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
+
+        const data = (await response.json().catch(() => null)) as
+          | { status?: string; message?: string }
+          | null;
+
+        if (!response.ok || data?.status === 'error') {
+          setRegError(
+            data?.message || 'Spreadsheet script returned an error. Please check your Apps Script deployment.'
+          );
+          return;
+        }
       } else {
         await new Promise((resolve) => window.setTimeout(resolve, 650));
       }
       setRegSuccess(payload);
     } catch {
-      setRegError('Network error while saving to spreadsheet. Please try again.');
+      setRegError(
+        'Could not save to spreadsheet. Verify the Apps Script Web App is deployed with "Anyone" access and a valid Spreadsheet ID.'
+      );
     } finally {
       setSubmitting(false);
     }
