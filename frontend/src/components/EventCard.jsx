@@ -10,7 +10,7 @@ const ILLUSTRATIONS = {
   autoops: AutoOpsIllustration
 };
 
-export default function EventCard({ event, index, onRegister }) {
+export default function EventCard({ event, index, onRegister, registeredTeamName }) {
   const reduceMotion = useReducedMotion();
   const Illustration = ILLUSTRATIONS[event.slug] || ZeroShotIllustration;
   const isBlackVariant = event.variant === 'black' || index === 1;
@@ -19,7 +19,7 @@ export default function EventCard({ event, index, onRegister }) {
 
   return (
     <motion.div
-      className="event-card-wrapper"
+      className={`event-card-wrapper ${reduceMotion ? '' : `anim-card-float ${delayClass}`}`}
       initial={reduceMotion ? false : { opacity: 0, y: 46, x: index === 0 ? -18 : index === 2 ? 18 : 0 }}
       whileInView={reduceMotion ? undefined : { opacity: 1, y: 0, x: 0 }}
       viewport={{ once: true, amount: 0.16 }}
@@ -29,11 +29,10 @@ export default function EventCard({ event, index, onRegister }) {
         ease: [0.22, 1, 0.36, 1]
       }}
     >
-      <motion.article
-        className={`event-card-ref anim-card-float ${delayClass} ${
+      <article
+        className={`event-card-ref ${
           isBlackVariant ? 'event-card-ref--black' : 'event-card-ref--red'
         }`}
-        whileHover={reduceMotion ? undefined : { y: -10, transition: { duration: 0.25, ease: 'easeOut' } }}
       >
         {/* Geometric Corner Ribbons matching reference image */}
         <span
@@ -68,6 +67,11 @@ export default function EventCard({ event, index, onRegister }) {
             >
               {event.code}
             </span>
+            {registeredTeamName && (
+              <span className="event-registered-badge" title={`Registered squad: ${registeredTeamName}`}>
+                ✓ {registeredTeamName}
+              </span>
+            )}
           </div>
 
           {/* Split Title Left + Custom Logo/Illustration Right (like reference image) */}
@@ -108,11 +112,11 @@ export default function EventCard({ event, index, onRegister }) {
             whileHover={reduceMotion ? undefined : { scale: 1.04 }}
             whileTap={reduceMotion ? undefined : { scale: 0.96 }}
           >
-            <span>Register</span>
+            <span>{registeredTeamName ? 'Register Another' : 'Register'}</span>
             <ArrowRight size={15} />
           </motion.button>
         </div>
-      </motion.article>
+      </article>
     </motion.div>
   );
 }
