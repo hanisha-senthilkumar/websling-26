@@ -70,6 +70,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 const GOOGLE_USER_KEY = 'ws26_google_user';
 const SELECTED_EVENT_KEY = 'ws26_selected_event';
 const LEGACY_TOKEN_KEY = 'ws26_token';
+const STUDENT_PROFILES_KEY = 'ws26_student_profiles';
 
 function extractFirstName(fullName: string, email: string): string {
   const trimmed = fullName.trim();
@@ -80,12 +81,73 @@ function extractFirstName(fullName: string, email: string): string {
   return emailPrefix || 'Student';
 }
 
+function readRememberedName(email: string): string {
+  try {
+    const raw = localStorage.getItem(STUDENT_PROFILES_KEY);
+    if (!raw) return '';
+    const map = JSON.parse(raw) as Record<string, string>;
+    return map[email.trim().toLowerCase()] || '';
+  } catch {
+    return '';
+  }
+}
+
+function rememberStudentProfile(email: string, fullName: string): void {
+  try {
+    const key = email.trim().toLowerCase();
+    const cleanName = fullName.trim();
+    if (!key || !cleanName) return;
+    const raw = localStorage.getItem(STUDENT_PROFILES_KEY);
+    const map = raw ? (JSON.parse(raw) as Record<string, string>) : {};
+    map[key] = cleanName;
+    localStorage.setItem(STUDENT_PROFILES_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function syncBackendPortalSession(user: AuthUser): void {
+  api
+    .portalAuth({
+      fullName: user.fullName,
+      email: user.email,
+      department: user.department || '',
+      yearOfStudy: user.yearOfStudy || '',
+      college: user.college || ''
+    })
+    .then((res) => {
+      if (res?.token) {
+        localStorage.setItem(LEGACY_TOKEN_KEY, res.token);
+      }
+    })
+    .catch(() => {
+      // Non-blocking: frontend session remains valid even without backend DB
+    });
+}
+
+function isTokenExpired(credential?: string): boolean {
+  if (!credential || !credential.includes('.')) return false;
+  try {
+    const decoded = jwtDecode<GoogleJwtPayload>(credential);
+    if (typeof decoded.exp === 'number' && decoded.exp * 1000 < Date.now()) {
+      return true;
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
+
 function readStoredUser(): AuthUser | null {
   try {
     const raw = sessionStorage.getItem(GOOGLE_USER_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<AuthUser>;
     if (!parsed || typeof parsed.sub !== 'string' || typeof parsed.email !== 'string') {
+      sessionStorage.removeItem(GOOGLE_USER_KEY);
+      return null;
+    }
+    if (isTokenExpired(parsed.credential)) {
       sessionStorage.removeItem(GOOGLE_USER_KEY);
       return null;
     }
@@ -167,7 +229,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       fullName: displayName
     };
 
+    rememberStudentProfile(decoded.email, displayName);
     persistSessionUser(nextUser);
+    syncBackendPortalSession(nextUser);
     setUser(nextUser);
     setShowTransition(true);
     return nextUser;
@@ -176,8 +240,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loginWithStudentCredentials = useCallback(
     (payload: StudentCredentialPayload): AuthUser => {
       const cleanEmail = payload.email.trim();
+      const explicitName = payload.fullName.trim();
+      const rememberedName = explicitName ? '' : readRememberedName(cleanEmail);
       const displayName =
-        payload.fullName.trim() || extractFirstName('', cleanEmail);
+        explicitName || rememberedName || extractFirstName('', cleanEmail);
+
+      if (explicitName) {
+        rememberStudentProfile(cleanEmail, explicitName);
+      }
 
       const nextUser: AuthUser = {
         sub: `student-${cleanEmail.toLowerCase()}`,
@@ -191,6 +261,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       };
 
       persistSessionUser(nextUser);
+      syncBackendPortalSession(nextUser);
       setUser(nextUser);
       setShowTransition(true);
       return nextUser;
@@ -214,6 +285,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
 
     persistSessionUser(previewUser);
+    syncBackendPortalSession(previewUser);
     setUser(previewUser);
     setShowTransition(true);
     return previewUser;
