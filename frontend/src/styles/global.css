@@ -1,28 +1,38 @@
 :root {
-  --bg-black: #07070a;
-  --bg-obsidian: #0d0d12;
-  --bg-charcoal: #14141c;
+  --bg-black: #0b0c10;
+  --bg-obsidian: #0f1115;
+  --bg-charcoal: #151821;
   --bg-white: #ffffff;
-  --bg-offwhite: #f7f7fa;
-  --text-black: #09090d;
+  --bg-offwhite: #fbf8f3;
+  --paper-cream: #fbf8f3;
+  --paper-warm: #f3ece1;
+  --paper-card: #fffdf9;
+  --ink-black: #0f1115;
+  --ink-crimson: #d91b38;
+  --text-black: #0f1115;
   --text-dark-muted: #4b5060;
-  --text-white: #f8fafc;
-  --text-light-muted: #b4b9c8;
-  --red-core: #e11d48;
-  --red-bright: #ff1e42;
+  --text-white: #fbf8f3;
+  --text-light-muted: #c2c7d4;
+  --red-core: #d91b38;
+  --red-bright: #ff2546;
   --red-deep: #9f1239;
-  --red-glow: rgba(225, 29, 72, 0.52);
-  --red-soft: rgba(225, 29, 72, 0.14);
-  --border-red: rgba(225, 29, 72, 0.55);
-  --border-dark: rgba(255, 255, 255, 0.12);
-  --font-display: 'Orbitron', 'Space Grotesk', sans-serif;
+  --red-glow: rgba(217, 27, 56, 0.42);
+  --red-soft: rgba(217, 27, 56, 0.1);
+  --border-red: rgba(217, 27, 56, 0.65);
+  --border-dark: rgba(251, 248, 243, 0.14);
+  --font-display: 'Fraunces', 'Orbitron', Georgia, serif;
+  --font-editorial: 'Fraunces', Georgia, serif;
   --font-heading: 'Space Grotesk', sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
   --radius-card: 22px;
   --radius-sm: 12px;
-  --shadow-card: 0 22px 48px rgba(0, 0, 0, 0.55), 0 0 26px rgba(225, 29, 72, 0.22);
-  --shadow-card-hover: 0 28px 64px rgba(0, 0, 0, 0.72), 0 0 42px rgba(255, 30, 66, 0.48);
+  --shadow-ink-black: 6px 6px 0px #0f1115;
+  --shadow-ink-red: 6px 6px 0px #d91b38;
+  --shadow-ink-hover-black: 10px 10px 0px #0f1115;
+  --shadow-ink-hover-red: 10px 10px 0px #d91b38;
+  --shadow-card: 0 20px 44px rgba(15, 17, 21, 0.14), 6px 6px 0px #d91b38;
+  --shadow-card-hover: 0 26px 56px rgba(15, 17, 21, 0.22), 9px 9px 0px #d91b38;
 }
 
 *,
@@ -36,15 +46,15 @@
 html {
   scroll-behavior: smooth;
   font-size: 16px;
-  background-color: var(--bg-black);
-  color: var(--text-white);
+  background-color: var(--paper-cream);
+  color: var(--ink-black);
   overflow-x: hidden;
 }
 
 body {
   font-family: var(--font-body);
-  background-color: var(--bg-black);
-  color: var(--text-white);
+  background-color: var(--paper-cream);
+  color: var(--ink-black);
   line-height: 1.6;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
@@ -79,39 +89,33 @@ svg {
   align-items: center;
   gap: 10px;
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 700;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--red-bright);
-  margin-bottom: 14px;
-}
-
-.section-tag::before,
-.section-tag::after {
-  content: '';
-  display: inline-block;
-  width: 24px;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--red-bright));
-}
-
-.section-tag::after {
-  background: linear-gradient(90deg, var(--red-bright), transparent);
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 37, 70, 0.45);
+  background: rgba(217, 27, 56, 0.12);
+  margin-bottom: 16px;
 }
 
 .section-heading {
-  font-family: var(--font-display);
-  font-size: clamp(1.9rem, 3.6vw, 2.95rem);
+  font-family: var(--font-editorial);
+  font-size: clamp(2.1rem, 4vw, 3.2rem);
   font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  line-height: 1.15;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
 }
 
 .section-heading .accent-red {
+  font-style: italic;
   color: var(--red-bright);
-  text-shadow: 0 0 24px rgba(255, 30, 66, 0.45);
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 37, 70, 0.45);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
 }
 
 .section-subtext {
@@ -127,10 +131,10 @@ svg {
 }
 
 ::-webkit-scrollbar-track {
-  background: #08080b;
+  background: var(--paper-warm);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, var(--red-core), #5b091c);
+  background: linear-gradient(180deg, var(--red-core), #0f1115);
   border-radius: 999px;
 }
