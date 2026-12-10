@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { GoogleLogin, type CredentialResponse } from '@react-oauth/google';
 import { motion } from 'framer-motion';
-import { AlertCircle, Terminal } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import SpiderLogo from './SpiderLogo';
 
@@ -45,7 +45,7 @@ function ScallopedCornerWeb({ variant }: { variant: 'top-left' | 'bottom-right' 
 }
 
 export default function AuthEntryGate() {
-  const { loginWithGoogleCredential, loginWithStudentCredentials, skipPreviewAuth } = useAuth();
+  const { loginWithGoogleCredential, loginWithStudentCredentials } = useAuth();
   const [authMode, setAuthMode] = useState<AuthMode>('signup');
   const [authName, setAuthName] = useState<string>('');
   const [authEmail, setAuthEmail] = useState<string>('');
@@ -248,14 +248,6 @@ export default function AuthEntryGate() {
           <span className="auth-gate-footer-note">
             I Year • Zero Shot | II Year • Spec Telepathy | III Year • Auto Ops
           </span>
-          <button
-            type="button"
-            className="auth-gate-skip-btn"
-            onClick={() => skipPreviewAuth()}
-          >
-            <Terminal size={12} />
-            <span>Skip Preview (Dev)</span>
-          </button>
         </div>
       </motion.div>
     </section>
