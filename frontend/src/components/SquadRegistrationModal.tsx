@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import SpiderLogo from './SpiderLogo';
@@ -33,6 +33,7 @@ export interface FlatExcelSquadPayload {
 interface SquadRegistrationModalProps {
   track: SquadEventTrack;
   onClose: () => void;
+  onRegistered?: (slug: string, payload: FlatExcelSquadPayload) => void;
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -40,13 +41,15 @@ const REG_NO_RE = /^[A-Z0-9]{4,20}$/;
 
 export default function SquadRegistrationModal({
   track,
-  onClose
+  onClose,
+  onRegistered
 }: SquadRegistrationModalProps) {
   const { user } = useAuth();
+  const errorBoxRef = useRef<HTMLDivElement | null>(null);
 
   const hasMember2 = track.maxMembers >= 3;
   const fixedTotalMembers = hasMember2 ? 3 : 2;
-  const lockedGoogleEmail = user?.email || '';
+  const lockedGoogleEmail = user && !user.isDevPreview ? user.email || '' : '';
 
   // Squad Info
   const [teamName, setTeamName] = useState<string>('');
@@ -54,7 +57,7 @@ export default function SquadRegistrationModal({
   // Team Leader Credentials
   const [leaderName, setLeaderName] = useState<string>(user?.name || user?.fullName || '');
   const [leaderRegNo, setLeaderRegNo] = useState<string>('');
-  const [leaderEmail, setLeaderEmail] = useState<string>(lockedGoogleEmail);
+  const [leaderEmail, setLeaderEmail] = useState<string>(user?.email || '');
   const [department, setDepartment] = useState<string>(user?.department || 'CSE');
   const [section, setSection] = useState<string>('B');
 
@@ -71,6 +74,35 @@ export default function SquadRegistrationModal({
   const [regError, setRegError] = useState<string>('');
   const [regSuccess, setRegSuccess] = useState<FlatExcelSquadPayload | null>(null);
   const [submitting, setSubmitting] = useState<boolean>(false);
+
+  const showError = (msg: string) => {
+    setRegError(msg);
+    window.requestAnimationFrame(() => {
+      errorBoxRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  };
+
+  const clearError = () => {
+    if (regError) setRegError('');
+  };
+
+  // Lock background scroll & close on Escape (unless submitting)
+  useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !submitting) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [onClose, submitting]);
 
   const handleTeamSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -90,53 +122,53 @@ export default function SquadRegistrationModal({
     const cleanM2Email = member2Email.trim().toLowerCase();
 
     if (!cleanTeamName) {
-      setRegError('Please enter your Team Name.');
+      showError('Please enter your Team Name.');
       return;
     }
 
     if (!cleanLeaderName || !cleanLeaderRegNo || !cleanLeaderEmail || !department || !section) {
-      setRegError('Please complete all required Team Leader credentials.');
+      showError('Please complete all required Team Leader credentials.');
       return;
     }
 
     if (!REG_NO_RE.test(cleanLeaderRegNo)) {
-      setRegError('Team Leader Register Number must be 4–20 alphanumeric characters (e.g., 731524104001).');
+      showError('Team Leader Register Number must be 4–20 alphanumeric characters (e.g., 731524104001).');
       return;
     }
 
     if (!EMAIL_RE.test(cleanLeaderEmail)) {
-      setRegError('Please enter a valid Team Leader Email Address.');
+      showError('Please enter a valid Team Leader Email Address.');
       return;
     }
 
     if (!cleanM1Name || !cleanM1RegNo || !cleanM1Email) {
-      setRegError('Please complete all required Member 1 credentials.');
+      showError('Please complete all required Member 1 credentials.');
       return;
     }
 
     if (!REG_NO_RE.test(cleanM1RegNo)) {
-      setRegError('Member 1 Register Number must be 4–20 alphanumeric characters.');
+      showError('Member 1 Register Number must be 4–20 alphanumeric characters.');
       return;
     }
 
     if (!EMAIL_RE.test(cleanM1Email)) {
-      setRegError('Please enter a valid Member 1 Email Address.');
+      showError('Please enter a valid Member 1 Email Address.');
       return;
     }
 
     if (hasMember2) {
       if (!cleanM2Name || !cleanM2RegNo || !cleanM2Email) {
-        setRegError('Please complete all required Member 2 credentials.');
+        showError('Please complete all required Member 2 credentials.');
         return;
       }
 
       if (!REG_NO_RE.test(cleanM2RegNo)) {
-        setRegError('Member 2 Register Number must be 4–20 alphanumeric characters.');
+        showError('Member 2 Register Number must be 4–20 alphanumeric characters.');
         return;
       }
 
       if (!EMAIL_RE.test(cleanM2Email)) {
-        setRegError('Please enter a valid Member 2 Email Address.');
+        showError('Please enter a valid Member 2 Email Address.');
         return;
       }
     }
@@ -144,14 +176,14 @@ export default function SquadRegistrationModal({
     // Duplicate Register Number guard across squad
     const regNos = [cleanLeaderRegNo, cleanM1RegNo, ...(hasMember2 ? [cleanM2RegNo] : [])];
     if (new Set(regNos).size !== regNos.length) {
-      setRegError('Duplicate Register Number detected. Every squad member must have a unique Register Number.');
+      showError('Duplicate Register Number detected. Every squad member must have a unique Register Number.');
       return;
     }
 
     // Duplicate Email guard across squad
     const emails = [cleanLeaderEmail, cleanM1Email, ...(hasMember2 ? [cleanM2Email] : [])];
     if (new Set(emails).size !== emails.length) {
-      setRegError('Duplicate Email Address detected. Every squad member must have a unique Email Address.');
+      showError('Duplicate Email Address detected. Every squad member must have a unique Email Address.');
       return;
     }
 
@@ -174,8 +206,11 @@ export default function SquadRegistrationModal({
       member2Email: hasMember2 ? cleanM2Email : '-'
     };
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 20000);
+
     try {
-      const scriptUrl = import.meta.env.VITE_APPS_SCRIPT_URL || '';
+      const scriptUrl = (import.meta.env.VITE_APPS_SCRIPT_URL || '').trim();
       const isConfiguredUrl =
         Boolean(scriptUrl) && !scriptUrl.includes('your-deployment-id');
 
@@ -183,7 +218,8 @@ export default function SquadRegistrationModal({
         const response = await fetch(scriptUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(payload),
+          signal: controller.signal
         });
 
         const data = (await response.json().catch(() => null)) as
@@ -191,20 +227,36 @@ export default function SquadRegistrationModal({
           | null;
 
         if (!response.ok || data?.status === 'error') {
-          setRegError(
-            data?.message || 'Spreadsheet script returned an error. Please check your Apps Script deployment.'
-          );
+          const rawMsg = data?.message || '';
+          if (
+            rawMsg.includes('YOUR_GOOGLE_SPREADSHEET_ID_HERE') ||
+            rawMsg.includes('Illegal spreadsheet id')
+          ) {
+            showError(
+              `${rawMsg}. In Google Apps Script, replace YOUR_GOOGLE_SPREADSHEET_ID_HERE with your Google Sheet ID and click Deploy → Manage deployments → Edit → Version: New version → Deploy.`
+            );
+          } else {
+            showError(
+              rawMsg || 'Spreadsheet script returned an error. Please check your Apps Script deployment.'
+            );
+          }
           return;
         }
       } else {
         await new Promise((resolve) => window.setTimeout(resolve, 650));
       }
       setRegSuccess(payload);
-    } catch {
-      setRegError(
-        'Could not save to spreadsheet. Verify the Apps Script Web App is deployed with "Anyone" access and a valid Spreadsheet ID.'
-      );
+      onRegistered?.(track.slug, payload);
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        showError('Request timed out while saving to spreadsheet. Please check your connection and try again.');
+      } else {
+        showError(
+          'Could not save to spreadsheet. Verify the Apps Script Web App is deployed with "Anyone" access and a valid Spreadsheet ID.'
+        );
+      }
     } finally {
+      window.clearTimeout(timeoutId);
       setSubmitting(false);
     }
   };
@@ -216,7 +268,7 @@ export default function SquadRegistrationModal({
       aria-modal="true"
       aria-labelledby="squad-modal-title"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget && !submitting) onClose();
       }}
     >
       <motion.div
@@ -248,6 +300,7 @@ export default function SquadRegistrationModal({
           <button
             type="button"
             className="squad-modal-close"
+            disabled={submitting}
             onClick={onClose}
             aria-label="Close modal"
           >
@@ -267,6 +320,34 @@ export default function SquadRegistrationModal({
               <strong>{fixedTotalMembers}</strong> fixed squad members. Your details have been
               recorded in the event spreadsheet.
             </p>
+            <div className="squad-receipt-card">
+              <div className="squad-receipt-row">
+                <span>Team Lead</span>
+                <strong>
+                  {regSuccess.leaderName} ({regSuccess.leaderRegNo})
+                </strong>
+              </div>
+              <div className="squad-receipt-row">
+                <span>Cohort</span>
+                <strong>
+                  {regSuccess.department} • {regSuccess.year} • Sec {regSuccess.section}
+                </strong>
+              </div>
+              <div className="squad-receipt-row">
+                <span>Member 1</span>
+                <strong>
+                  {regSuccess.member1Name} ({regSuccess.member1RegNo})
+                </strong>
+              </div>
+              {hasMember2 && (
+                <div className="squad-receipt-row">
+                  <span>Member 2</span>
+                  <strong>
+                    {regSuccess.member2Name} ({regSuccess.member2RegNo})
+                  </strong>
+                </div>
+              )}
+            </div>
             <button
               type="button"
               className="auth-gate-submit-btn"
@@ -286,10 +367,14 @@ export default function SquadRegistrationModal({
               <input
                 id="squad-team-name"
                 type="text"
+                autoFocus
                 className="auth-gate-input"
                 placeholder="e.g., WebSlingers CSE"
                 value={teamName}
-                onChange={(e) => setTeamName(e.target.value)}
+                onChange={(e) => {
+                  setTeamName(e.target.value);
+                  clearError();
+                }}
                 required
               />
             </div>
@@ -298,7 +383,9 @@ export default function SquadRegistrationModal({
             <div className="squad-section-box">
               <div className="squad-section-head">
                 <span className="squad-section-title">01 • Team Leader Credentials</span>
-                <span className="squad-verified-pill">Verified Lead</span>
+                <span className="squad-verified-pill">
+                  {lockedGoogleEmail ? 'Verified Lead' : 'Team Lead'}
+                </span>
               </div>
 
               <div className="squad-grid-2">
@@ -312,7 +399,10 @@ export default function SquadRegistrationModal({
                     className="auth-gate-input"
                     placeholder="Peter Parker"
                     value={leaderName}
-                    onChange={(e) => setLeaderName(e.target.value)}
+                    onChange={(e) => {
+                      setLeaderName(e.target.value);
+                      clearError();
+                    }}
                     required
                   />
                 </div>
@@ -328,9 +418,10 @@ export default function SquadRegistrationModal({
                     style={{ textTransform: 'uppercase' }}
                     placeholder="731524104001"
                     value={leaderRegNo}
-                    onChange={(e) =>
-                      setLeaderRegNo(e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase())
-                    }
+                    onChange={(e) => {
+                      setLeaderRegNo(e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase());
+                      clearError();
+                    }}
                     required
                   />
                 </div>
@@ -348,7 +439,10 @@ export default function SquadRegistrationModal({
                     }`}
                     placeholder="leader@college.edu"
                     value={lockedGoogleEmail || leaderEmail}
-                    onChange={(e) => setLeaderEmail(e.target.value)}
+                    onChange={(e) => {
+                      setLeaderEmail(e.target.value);
+                      clearError();
+                    }}
                     required
                   />
                 </div>
@@ -361,7 +455,10 @@ export default function SquadRegistrationModal({
                     id="squad-leader-dept"
                     className="auth-gate-input"
                     value={department}
-                    onChange={(e) => setDepartment(e.target.value)}
+                    onChange={(e) => {
+                      setDepartment(e.target.value);
+                      clearError();
+                    }}
                     required
                   >
                     <option value="CSE">CSE</option>
@@ -396,7 +493,10 @@ export default function SquadRegistrationModal({
                       id="squad-leader-sec"
                       className="auth-gate-input"
                       value={section}
-                      onChange={(e) => setSection(e.target.value)}
+                      onChange={(e) => {
+                        setSection(e.target.value);
+                        clearError();
+                      }}
                       required
                     >
                       <option value="A">A</option>
@@ -429,7 +529,10 @@ export default function SquadRegistrationModal({
                     className="auth-gate-input"
                     placeholder="Ned Leeds"
                     value={member1Name}
-                    onChange={(e) => setMember1Name(e.target.value)}
+                    onChange={(e) => {
+                      setMember1Name(e.target.value);
+                      clearError();
+                    }}
                     required
                   />
                 </div>
@@ -445,9 +548,10 @@ export default function SquadRegistrationModal({
                     style={{ textTransform: 'uppercase' }}
                     placeholder="731524104002"
                     value={member1RegNo}
-                    onChange={(e) =>
-                      setMember1RegNo(e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase())
-                    }
+                    onChange={(e) => {
+                      setMember1RegNo(e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase());
+                      clearError();
+                    }}
                     required
                   />
                 </div>
@@ -462,7 +566,10 @@ export default function SquadRegistrationModal({
                     className="auth-gate-input"
                     placeholder="member1@college.edu"
                     value={member1Email}
-                    onChange={(e) => setMember1Email(e.target.value)}
+                    onChange={(e) => {
+                      setMember1Email(e.target.value);
+                      clearError();
+                    }}
                     required
                   />
                 </div>
@@ -490,7 +597,10 @@ export default function SquadRegistrationModal({
                       className="auth-gate-input"
                       placeholder="MJ Watson"
                       value={member2Name}
-                      onChange={(e) => setMember2Name(e.target.value)}
+                      onChange={(e) => {
+                        setMember2Name(e.target.value);
+                        clearError();
+                      }}
                       required
                     />
                   </div>
@@ -506,9 +616,10 @@ export default function SquadRegistrationModal({
                       style={{ textTransform: 'uppercase' }}
                       placeholder="731524104003"
                       value={member2RegNo}
-                      onChange={(e) =>
-                        setMember2RegNo(e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase())
-                      }
+                      onChange={(e) => {
+                        setMember2RegNo(e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase());
+                        clearError();
+                      }}
                       required
                     />
                   </div>
@@ -523,7 +634,10 @@ export default function SquadRegistrationModal({
                       className="auth-gate-input"
                       placeholder="member2@college.edu"
                       value={member2Email}
-                      onChange={(e) => setMember2Email(e.target.value)}
+                      onChange={(e) => {
+                        setMember2Email(e.target.value);
+                        clearError();
+                      }}
                       required
                     />
                   </div>
@@ -532,7 +646,7 @@ export default function SquadRegistrationModal({
             )}
 
             {regError && (
-              <div className="auth-gate-error" role="alert">
+              <div ref={errorBoxRef} className="auth-gate-error" role="alert">
                 <span>{regError}</span>
               </div>
             )}
