@@ -43,6 +43,11 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload)
     }),
+  portalAuth: (payload) =>
+    request('/auth/portal', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    }),
   getMe: () => request('/auth/me'),
   getMyRegistrations: () => request('/registrations/mine'),
   createRegistration: (payload) =>
