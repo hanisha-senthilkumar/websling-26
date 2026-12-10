@@ -56,9 +56,7 @@ export interface AuthContextValue {
   setSelectedEventSlug: (slug: string) => void;
   loginWithGoogleCredential: (credential: string) => AuthUser;
   loginWithStudentCredentials: (payload: StudentCredentialPayload) => AuthUser;
-  skipPreviewAuth: () => AuthUser;
   completeTransition: () => void;
-  replayTransition: () => void;
   logout: () => void;
   login: (credentials: LegacyLoginPayload) => Promise<AuthUser>;
   signup: (payload: LegacySignupPayload) => Promise<AuthUser>;
@@ -269,34 +267,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     []
   );
 
-  const skipPreviewAuth = useCallback((): AuthUser => {
-    const previewUser: AuthUser = {
-      sub: 'dev-preview-peter-parker',
-      name: 'Peter Parker',
-      firstName: 'Peter',
-      email: 'peter.parker@websling.dev',
-      picture: '',
-      credential: 'dev-preview-session',
-      isDevPreview: true,
-      fullName: 'Peter Parker',
-      college: 'CSE-B Symposium Lab',
-      department: 'CSE',
-      yearOfStudy: '3rd Year'
-    };
-
-    persistSessionUser(previewUser);
-    syncBackendPortalSession(previewUser);
-    setUser(previewUser);
-    setShowTransition(true);
-    return previewUser;
-  }, []);
-
   const completeTransition = useCallback(() => {
     setShowTransition(false);
-  }, []);
-
-  const replayTransition = useCallback(() => {
-    setShowTransition(true);
   }, []);
 
   const logout = useCallback(() => {
@@ -372,9 +344,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSelectedEventSlug,
       loginWithGoogleCredential,
       loginWithStudentCredentials,
-      skipPreviewAuth,
       completeTransition,
-      replayTransition,
       logout,
       login,
       signup,
@@ -387,9 +357,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSelectedEventSlug,
       loginWithGoogleCredential,
       loginWithStudentCredentials,
-      skipPreviewAuth,
       completeTransition,
-      replayTransition,
       logout,
       login,
       signup,
