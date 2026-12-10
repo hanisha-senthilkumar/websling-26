@@ -138,3 +138,29 @@ svg {
   background: linear-gradient(180deg, var(--red-core), #0f1115);
   border-radius: 999px;
 }
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0 18px;
+  }
+
+  .section-heading {
+    font-size: clamp(1.75rem, 6vw, 2.5rem);
+  }
+
+  .section-subtext {
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 0 14px;
+  }
+
+  .section-tag {
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    padding: 4px 12px;
+  }
+}
