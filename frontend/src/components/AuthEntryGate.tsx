@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { GoogleLogin, type CredentialResponse } from '@react-oauth/google';
 import { motion } from 'framer-motion';
 import { AlertCircle, Terminal } from 'lucide-react';
@@ -50,6 +50,18 @@ export default function AuthEntryGate() {
   const [authName, setAuthName] = useState<string>('');
   const [authEmail, setAuthEmail] = useState<string>('');
   const [authError, setAuthError] = useState<string>('');
+  const [googleBtnWidth, setGoogleBtnWidth] = useState<string>(() => {
+    if (typeof window === 'undefined') return '340';
+    return String(Math.min(340, Math.max(220, window.innerWidth - 104)));
+  });
+
+  useEffect(() => {
+    const updateWidth = () => {
+      setGoogleBtnWidth(String(Math.min(340, Math.max(220, window.innerWidth - 104))));
+    };
+    window.addEventListener('resize', updateWidth);
+    return () => window.removeEventListener('resize', updateWidth);
+  }, []);
 
   const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
   const isPlaceholderClientId =
@@ -82,7 +94,7 @@ export default function AuthEntryGate() {
     setAuthError('');
 
     if (authMode === 'signup' && authName.trim().length < 2) {
-      setAuthError('Please enter your full name to create your portal account.');
+      setAuthError('Please enter your full name (at least 2 characters) to create your portal account.');
       return;
     }
     if (!authEmail.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(authEmail.trim())) {
@@ -91,7 +103,7 @@ export default function AuthEntryGate() {
     }
 
     loginWithStudentCredentials({
-      fullName: authName.trim() || authEmail.trim().split('@')[0],
+      fullName: authMode === 'signup' ? authName.trim() : '',
       email: authEmail.trim()
     });
   };
@@ -162,7 +174,7 @@ export default function AuthEntryGate() {
               shape="rectangular"
               size="large"
               text={authMode === 'signup' ? 'signup_with' : 'continue_with'}
-              width="340"
+              width={googleBtnWidth}
             />
           </div>
           {isPlaceholderClientId && (
@@ -188,10 +200,14 @@ export default function AuthEntryGate() {
               <input
                 id="gate-fullname"
                 type="text"
+                autoComplete="name"
                 className="auth-gate-input"
                 placeholder="Peter Parker"
                 value={authName}
-                onChange={(e) => setAuthName(e.target.value)}
+                onChange={(e) => {
+                  setAuthName(e.target.value);
+                  if (authError) setAuthError('');
+                }}
               />
             </div>
           )}
@@ -203,10 +219,14 @@ export default function AuthEntryGate() {
             <input
               id="gate-email"
               type="email"
+              autoComplete="email"
               className="auth-gate-input"
               placeholder="you@college.edu"
               value={authEmail}
-              onChange={(e) => setAuthEmail(e.target.value)}
+              onChange={(e) => {
+                setAuthEmail(e.target.value);
+                if (authError) setAuthError('');
+              }}
             />
           </div>
 
