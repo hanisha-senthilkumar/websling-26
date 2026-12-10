@@ -17,7 +17,7 @@ export const EVENTS_DATA = [
     prizePool: '₹15,000 + Certificates',
     badge: 'AI & Prompting',
     rules: [
-      'Participants may compete solo or in pairs (1–2 members).',
+      'First Year track: 2-member squad (Team Leader + Member 1).',
       'Problem statements and sample datasets are revealed at kickoff.',
       'Solutions are judged on prompt precision, dashboard UX, and insight accuracy.',
       'All prompts and generated outputs must be documented cleanly.'
@@ -41,7 +41,7 @@ export const EVENTS_DATA = [
     prizePool: '₹20,000 + Certificates',
     badge: 'Team Web Dev',
     rules: [
-      'Teams of 2–4 developers collaborate to decode a live client brief.',
+      'Second Year track: 3-member squad (Team Leader + 2 Members).',
       'Strict requirement checkpoints occur every 45 minutes.',
       'Evaluation covers UI craft, responsiveness, functional depth, and teamwork.',
       'Bring your own laptops; starter boilerplate is unrestricted.'
@@ -65,7 +65,7 @@ export const EVENTS_DATA = [
     prizePool: '₹18,000 + Certificates',
     badge: 'ML & Algorithms',
     rules: [
-      'Teams of 1–3 members design, train, and evaluate an ML pipeline.',
+      'Third Year track: 3-member squad (Team Leader + 2 Members).',
       'Select from provided benchmark datasets or domain challenges.',
       'Scored on validation metrics, model explainability, and pipeline automation.',
       'Pre-trained weights allowed only when explicitly declared.'
