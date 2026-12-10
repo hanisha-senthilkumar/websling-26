@@ -108,10 +108,10 @@ function HeroWaveRibbons() {
         fill="#09090d"
       />
 
-      {/* Bottom white blend arch behind cards */}
+      {/* Bottom warm paper blend arch behind cards */}
       <path
         d="M0 178 Q720 122 1440 178 L1440 210 L0 210 Z"
-        fill="#ffffff"
+        fill="#fbf8f3"
       />
     </svg>
   );
