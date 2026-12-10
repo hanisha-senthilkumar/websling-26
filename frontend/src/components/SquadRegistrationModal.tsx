@@ -360,30 +360,36 @@ export default function SquadRegistrationModal({
         ) : (
           <form onSubmit={handleTeamSubmit} className="squad-form" noValidate>
             {/* Squad Info */}
-            <div className="auth-gate-field">
-              <label className="auth-gate-label" htmlFor="squad-team-name">
-                Team Name *
-              </label>
-              <input
-                id="squad-team-name"
-                type="text"
-                autoFocus
-                className="auth-gate-input"
-                placeholder="e.g., WebSlingers CSE"
-                value={teamName}
-                onChange={(e) => {
-                  setTeamName(e.target.value);
-                  clearError();
-                }}
-                required
-              />
+            <div className="squad-team-banner">
+              <div className="squad-section-head">
+                <span className="squad-section-title">Squad Identity</span>
+                <span className="squad-verified-pill">Required</span>
+              </div>
+              <div className="auth-gate-field">
+                <label className="auth-gate-label" htmlFor="squad-team-name">
+                  Team Name *
+                </label>
+                <input
+                  id="squad-team-name"
+                  type="text"
+                  autoFocus
+                  className="auth-gate-input"
+                  placeholder="e.g., WebSlingers CSE"
+                  value={teamName}
+                  onChange={(e) => {
+                    setTeamName(e.target.value);
+                    clearError();
+                  }}
+                  required
+                />
+              </div>
             </div>
 
             {/* Section 01: Team Leader Credentials */}
             <div className="squad-section-box">
               <div className="squad-section-head">
                 <span className="squad-section-title">01 • Team Leader Credentials</span>
-                <span className="squad-verified-pill">
+                <span className="squad-verified-pill squad-verified-pill--lead">
                   {lockedGoogleEmail ? 'Verified Lead' : 'Team Lead'}
                 </span>
               </div>
@@ -447,30 +453,30 @@ export default function SquadRegistrationModal({
                   />
                 </div>
 
-                <div className="auth-gate-field">
-                  <label className="auth-gate-label" htmlFor="squad-leader-dept">
-                    Department *
-                  </label>
-                  <select
-                    id="squad-leader-dept"
-                    className="auth-gate-input"
-                    value={department}
-                    onChange={(e) => {
-                      setDepartment(e.target.value);
-                      clearError();
-                    }}
-                    required
-                  >
-                    <option value="CSE">CSE</option>
-                    <option value="IT">IT</option>
-                    <option value="AI&DS">AI&DS</option>
-                    <option value="ECE">ECE</option>
-                    <option value="EEE">EEE</option>
-                    <option value="MECH">MECH</option>
-                  </select>
-                </div>
+                <div className="squad-grid-3 squad-col-span-2">
+                  <div className="auth-gate-field">
+                    <label className="auth-gate-label" htmlFor="squad-leader-dept">
+                      Department *
+                    </label>
+                    <select
+                      id="squad-leader-dept"
+                      className="auth-gate-input"
+                      value={department}
+                      onChange={(e) => {
+                        setDepartment(e.target.value);
+                        clearError();
+                      }}
+                      required
+                    >
+                      <option value="CSE">CSE</option>
+                      <option value="IT">IT</option>
+                      <option value="AI&DS">AI&DS</option>
+                      <option value="ECE">ECE</option>
+                      <option value="EEE">EEE</option>
+                      <option value="MECH">MECH</option>
+                    </select>
+                  </div>
 
-                <div className="squad-grid-2">
                   <div className="auth-gate-field">
                     <label className="auth-gate-label" htmlFor="squad-leader-year">
                       Year *
@@ -518,7 +524,7 @@ export default function SquadRegistrationModal({
                 <span className="squad-verified-pill">Required</span>
               </div>
 
-              <div className="squad-grid-3">
+              <div className="squad-grid-2">
                 <div className="auth-gate-field">
                   <label className="auth-gate-label" htmlFor="member1-name">
                     Member 1 Full Name *
@@ -556,7 +562,7 @@ export default function SquadRegistrationModal({
                   />
                 </div>
 
-                <div className="auth-gate-field">
+                <div className="auth-gate-field squad-col-span-2">
                   <label className="auth-gate-label" htmlFor="member1-email">
                     Member 1 Email Address *
                   </label>
@@ -586,7 +592,7 @@ export default function SquadRegistrationModal({
                   <span className="squad-verified-pill">Required</span>
                 </div>
 
-                <div className="squad-grid-3">
+                <div className="squad-grid-2">
                   <div className="auth-gate-field">
                     <label className="auth-gate-label" htmlFor="member2-name">
                       Member 2 Full Name *
@@ -624,7 +630,7 @@ export default function SquadRegistrationModal({
                     />
                   </div>
 
-                  <div className="auth-gate-field">
+                  <div className="auth-gate-field squad-col-span-2">
                     <label className="auth-gate-label" htmlFor="member2-email">
                       Member 2 Email Address *
                     </label>
