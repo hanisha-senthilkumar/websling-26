@@ -462,25 +462,57 @@
   align-items: stretch;
 }
 
+@media (max-width: 1199px) {
+  .hero-orbital-swoosh {
+    inset: -6px -20px;
+    width: calc(100% + 40px);
+  }
+
+  .events-grid {
+    gap: 20px;
+  }
+}
+
 @media (max-width: 1023px) {
   .events-grid {
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .events-grid > :last-child {
+    grid-column: 1 / -1;
+    max-width: 460px;
+    width: 100%;
+    justify-self: center;
   }
 }
 
-@media (max-width: 360px) {
-  .hero-tagline-plain {
-    flex-wrap: nowrap;
-    gap: 8px;
-    font-size: 0.94rem;
-    letter-spacing: 0.08em;
+@media (max-width: 767px) {
+  .events-grid {
+    grid-template-columns: 1fr;
+    max-width: 520px;
+    margin: 0 auto;
   }
 
-  .hero-tagline-dot {
-    width: 6px;
-    height: 6px;
+  .events-grid > :last-child {
+    grid-column: auto;
+    max-width: none;
+  }
+
+  .about-section {
+    padding: 72px 0;
+  }
+
+  .footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
+
 @media (max-width: 639px) {
   .landing-nav {
     min-height: 64px;
@@ -520,8 +552,74 @@
     height: clamp(145px, 43vw, 185px);
   }
 
-  .events-grid {
-    grid-template-columns: 1fr;
+  .hero-wordmark-wrap {
+    padding: 6px 10px 0;
+  }
+
+  .hero-year-sub {
+    margin-right: 6%;
+  }
+
+  .about-visual-card {
+    padding: 20px 16px;
+  }
+
+  .about-code-lines {
+    font-size: 0.76rem;
+    line-height: 1.65;
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 479px) {
+  .hero-hanging-spider-wrap {
+    display: none;
+  }
+
+  .hero-tagline-plain {
+    gap: 8px;
+    padding: 6px 14px;
+    font-size: 0.94rem;
+  }
+
+  .event-card-ref {
+    padding: 18px 16px 14px;
+  }
+
+  .event-ref-footer {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 360px) {
+  .hero-tagline-plain {
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: 5px 12px;
+    font-size: 0.88rem;
+    letter-spacing: 0.04em;
+  }
+
+  .hero-tagline-dot {
+    width: 6px;
+    height: 6px;
+  }
+
+  .event-ref-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-height: 680px) and (min-width: 640px) {
+  .hero-section {
+    padding: 76px 24px 104px;
+  }
+
+  .hero-wave-ribbons,
+  .hero-skyline-light-svg {
+    height: 112px;
   }
 }
 
@@ -676,8 +774,8 @@
 
 .event-ref-hero-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: 0;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.68fr);
+  gap: 8px;
   align-items: center;
   min-height: 114px;
   margin-bottom: 6px;
@@ -687,24 +785,25 @@
   display: flex;
   flex-direction: column;
   font-family: var(--font-editorial);
-  font-size: clamp(1.85rem, 2.8vw, 2.25rem);
+  font-size: clamp(1.38rem, 2.05vw, 1.85rem);
   font-weight: 900;
   font-style: italic;
-  line-height: 1.02;
-  letter-spacing: -0.02em;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
   text-transform: uppercase;
-  overflow-wrap: anywhere;
   min-width: 0;
 }
 
 .event-ref-title-first {
   color: #09090d;
+  white-space: nowrap;
   -webkit-text-stroke: 0.25px currentColor;
 }
 
 .event-ref-title-second {
   color: #dc143c;
-  font-size: 0.92em;
+  font-size: clamp(1.16rem, 1.62vw, 1.52rem);
+  white-space: nowrap;
   -webkit-text-stroke: 0.25px currentColor;
 }
 
@@ -714,12 +813,16 @@
 
 @media (max-width: 639px) {
   .event-ref-hero-row {
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
-    gap: 3px;
+    grid-template-columns: minmax(0, 1.28fr) minmax(0, 0.72fr);
+    gap: 6px;
   }
 
   .event-ref-title {
-    font-size: clamp(1.45rem, 7.2vw, 1.9rem);
+    font-size: clamp(1.26rem, 5.6vw, 1.68rem);
+  }
+
+  .event-ref-title-second {
+    font-size: clamp(1.06rem, 4.5vw, 1.4rem);
   }
 }
 
@@ -1315,6 +1418,16 @@
 @media (max-width: 560px) {
   .teammate-row {
     grid-template-columns: 1fr;
+  }
+
+  .subpage-shell {
+    padding: 22px 12px 48px;
+  }
+
+  .auth-card,
+  .reg-form-card,
+  .reg-event-summary {
+    padding: 20px 16px;
   }
 }
 
