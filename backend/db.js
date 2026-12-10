@@ -75,7 +75,7 @@ db.exec(`
 const seededEvents = [
   {
     slug: 'zero-shot',
-    code: '01 • AI Prompting',
+    code: '01 • First Year',
     title: 'Zero Shot',
     tagline: 'Prompt Engineering & AI Dashboard Synthesis',
     description: 'Turn your ideas into powerful AI dashboards with the perfect prompt!',
@@ -85,7 +85,7 @@ const seededEvents = [
     timing: '12 Dec 2026 • 10:00 AM',
     prize_pool: '₹15,000 + Certificates',
     rules_json: JSON.stringify([
-      'Participants may compete solo or in pairs (1–2 members).',
+      'First Year track: 2-member squad (Team Leader + Member 1).',
       'Problem statements and sample datasets are revealed at kickoff.',
       'Solutions are judged on prompt precision, dashboard UX, and insight accuracy.',
       'All prompts and generated outputs must be documented cleanly.'
@@ -93,17 +93,17 @@ const seededEvents = [
   },
   {
     slug: 'spectelepathy',
-    code: '02 • Web Squad',
+    code: '02 • Second Year',
     title: 'Spectelepathy',
     tagline: 'Collaborative Web Development Sprint',
     description: 'Turn the client query into a website with a team of developers.',
-    team_min: 2,
-    team_max: 4,
+    team_min: 1,
+    team_max: 3,
     venue: 'CSE-B Cyber Arena — Main Auditorium Wing',
-    timing: '13 Dec 2026 • 01:15 PM',
+    timing: '28 Dec 2026 • 01:15 PM',
     prize_pool: '₹20,000 + Certificates',
     rules_json: JSON.stringify([
-      'Teams of 2–4 developers collaborate to decode a live client brief.',
+      'Second Year track: 3-member squad (Team Leader + 2 Members).',
       'Strict requirement checkpoints occur every 45 minutes.',
       'Evaluation covers UI craft, responsiveness, functional depth, and teamwork.',
       'Bring your own laptops; starter boilerplate is unrestricted.'
@@ -111,17 +111,17 @@ const seededEvents = [
   },
   {
     slug: 'autoops',
-    code: '03 • ML Ops',
+    code: '03 • Third Year',
     title: 'AutoOps',
     tagline: 'Machine Learning & Algorithm Engineering',
     description: 'Pick an algorithm and build your own ML solution.',
     team_min: 1,
     team_max: 3,
     venue: 'Neural Compute Studio — Block B, 2nd Floor',
-    timing: '14 Dec 2026 • 10:30 AM',
+    timing: '28 Dec 2026 • 10:30 AM',
     prize_pool: '₹18,000 + Certificates',
     rules_json: JSON.stringify([
-      'Teams of 1–3 members design, train, and evaluate an ML pipeline.',
+      'Third Year track: 3-member squad (Team Leader + 2 Members).',
       'Select from provided benchmark datasets or domain challenges.',
       'Scored on validation metrics, model explainability, and pipeline automation.',
       'Pre-trained weights allowed only when explicitly declared.'
