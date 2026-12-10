@@ -110,6 +110,56 @@ router.post('/login', async (req, res) => {
   }
 });
 
+router.post('/portal', async (req, res) => {
+  try {
+    const {
+      fullName = '',
+      email = '',
+      department = '',
+      yearOfStudy = '',
+      college = ''
+    } = req.body || {};
+
+    const cleanEmail = String(email).trim().toLowerCase();
+    if (!EMAIL_RE.test(cleanEmail)) {
+      return res.status(400).json({ error: 'Please provide a valid email address.' });
+    }
+
+    const cleanName = String(fullName).trim() || cleanEmail.split('@')[0];
+    let userRow = db.prepare('SELECT * FROM users WHERE email = ?').get(cleanEmail);
+
+    if (!userRow) {
+      const placeholderHash = await bcrypt.hash(`portal:${cleanEmail}:${Date.now()}`, 8);
+      const result = db
+        .prepare(
+          `INSERT INTO users (full_name, email, phone, college, department, year_of_study, password_hash)
+           VALUES (?, ?, '', ?, ?, ?, ?)`
+        )
+        .run(
+          cleanName,
+          cleanEmail,
+          String(college).trim(),
+          String(department).trim(),
+          String(yearOfStudy).trim(),
+          placeholderHash
+        );
+      userRow = db.prepare('SELECT * FROM users WHERE id = ?').get(result.lastInsertRowid);
+    } else if (fullName.trim() && userRow.full_name !== cleanName) {
+      db.prepare('UPDATE users SET full_name = ? WHERE id = ?').run(cleanName, userRow.id);
+      userRow = db.prepare('SELECT * FROM users WHERE id = ?').get(userRow.id);
+    }
+
+    const token = signToken(userRow);
+    return res.json({
+      token,
+      user: serializeUser(userRow)
+    });
+  } catch (err) {
+    console.error('Portal auth sync error:', err);
+    return res.status(500).json({ error: 'Unable to sync portal session.' });
+  }
+});
+
 router.get('/me', requireAuth, (req, res) => {
   const userRow = db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id);
   if (!userRow) {
