@@ -1,8 +1,10 @@
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import SpiderLogo from './SpiderLogo';
 
 export default function Footer() {
   const navigate = useNavigate();
+  const { user, replayTransition } = useAuth();
 
   const scrollToSection = (id) => {
     const el = document.getElementById(id);
@@ -34,13 +36,19 @@ export default function Footer() {
             <button type="button" className="footer-link-btn" onClick={() => scrollToSection('about')}>
               About
             </button>
-            <button
-              type="button"
-              className="footer-link-btn"
-              onClick={() => navigate('/auth?event=zero-shot')}
-            >
-              Portal Login
-            </button>
+            {user ? (
+              <button type="button" className="footer-link-btn" onClick={replayTransition}>
+                Replay 3D Intro
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="footer-link-btn"
+                onClick={() => navigate('/auth?event=zero-shot')}
+              >
+                Portal Login
+              </button>
+            )}
           </div>
         </div>
 
