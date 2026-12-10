@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, LogOut, RotateCcw } from 'lucide-react';
+import { ArrowRight, LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import SpiderLogo from '../components/SpiderLogo';
 import HeroSection from '../components/HeroSection';
@@ -9,7 +9,7 @@ import AboutSection from '../components/AboutSection';
 import Footer from '../components/Footer';
 
 function LandingNavigation() {
-  const { user, logout, replayTransition } = useAuth();
+  const { user, logout } = useAuth();
   const [avatarFailed, setAvatarFailed] = useState(false);
 
   const initials = (user?.firstName || user?.name || 'W').slice(0, 1).toUpperCase();
@@ -25,17 +25,6 @@ function LandingNavigation() {
 
       {user ? (
         <div className="landing-nav-actions">
-          <button
-            type="button"
-            className="landing-nav-replay-btn"
-            onClick={replayTransition}
-            title="Replay 3D Intro"
-            aria-label="Replay 3D Intro"
-          >
-            <RotateCcw size={13} />
-            <span>3D Intro</span>
-          </button>
-
           <div className="landing-nav-user-pill" aria-label={`Signed in as ${user.name}`}>
             {user.picture && !avatarFailed ? (
               <img
