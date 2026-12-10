@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import './styles/auth-gate.css';
 import AnimatedBackground from './components/AnimatedBackground';
 import AuthEntryGate from './components/AuthEntryGate';
+import StorybookCursor from './components/StorybookCursor';
 import WebSwingTransition from './components/WebSwingTransition';
 import LandingPage from './pages/LandingPage';
 import AuthPage from './pages/AuthPage';
@@ -43,6 +44,7 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <StorybookCursor />
         <AppShell />
       </BrowserRouter>
     </AuthProvider>
